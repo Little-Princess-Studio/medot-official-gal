@@ -1,0 +1,14 @@
+{
+  "name": "@medot/official-gal",
+  "version": "0.1.0",
+  "description": "Official GAL project template package for Medot Editor.",
+  "type": "module",
+  "exports": {
+    ".": "./frontend/index.ts",
+    "./scaffold": "./frontend/scaffold.ts"
+  },
+  "files": ["frontend", "medot-template.json", "README.md"],
+  "peerDependencies": {
+    "@medot/editor-core": "*"
+  }
+}

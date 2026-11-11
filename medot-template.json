@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "pluginId": "official-gal",
+  "templateIds": ["gal"],
+  "frontend": "frontend/index.ts"
+}
