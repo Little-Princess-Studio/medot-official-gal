@@ -2,11 +2,16 @@ import { pluginRegistry } from '@core/plugins/core/PluginRegistry';
 import type { PluginManifest } from '@core/plugins/types';
 import manifest from './manifest.json';
 import { scaffoldGalGodot, scaffoldGalProject } from './scaffold';
+import GodotCreationOptions from './GodotCreationOptions.vue';
+import { registerGalRunProvider } from './projectRun';
+export { GodotCreationOptions };
+export { registerGalRunProvider };
 
 export function registerOfficialGalPlugin(): boolean | Promise<boolean> {
+  registerGalRunProvider();
   return pluginRegistry.register(
     { ...manifest, category: 'built-in' } satisfies PluginManifest,
-    new Map(),
+    new Map([['GodotCreationOptions', GodotCreationOptions]]),
     new Map(),
     '',
     new Map(),

@@ -5,6 +5,7 @@
   "author": "Medot Team",
   "description": "Visual novel project with characters, scenes, and dialogue.",
   "category": "built-in",
+  "runtimeSetup": "registerGalRunProvider",
   "contributes": {
     "projectTemplates": [
       {
@@ -20,7 +21,8 @@
         "name": "Godot",
         "description": "Godot 4 data adapter: loads the GAL project's database JSON through FileAccess. Does not generate a game runtime, project.godot, or a main scene.",
         "templateIds": ["gal"],
-        "scaffold": "scaffoldGalGodot"
+        "scaffold": "scaffoldGalGodot",
+        "creationComponent": "GodotCreationOptions"
       }
     ]
   }
