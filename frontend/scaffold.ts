@@ -63,9 +63,14 @@ export async function scaffoldGalProject(
  * editor-owned JSON from a user-supplied root. It never writes `project.godot`
  * or a main scene.
  */
-export async function scaffoldGalGodot(targetPath: string, project: GameProject): Promise<void> {
+export async function scaffoldGalGodot(targetPath: string, project: GameProject, options?: ProjectTemplateScaffoldOptions): Promise<void> {
   const projectRoot = normalizePath(project.projectPath || targetPath);
   const godotDirectory = normalizePath(joinPaths(projectRoot, 'godot'));
+  const executable = options?.engineOptions?.executable;
+  if (typeof executable === 'string' && executable) {
+    project.settings = { ...project.settings, lastRunTargetId: 'godot-gal',
+      runtimeExecutables: { ...project.settings?.runtimeExecutables, 'godot-gal': executable } };
+  }
   await mkdir(godotDirectory, { recursive: true });
   await safeWriteFile(
     normalizePath(joinPaths(godotDirectory, 'medot_project_data.gd')),

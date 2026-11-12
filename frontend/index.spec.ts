@@ -75,12 +75,12 @@ describe('official GAL project', () => {
     expect(manifest.contributes?.projectEngines?.map((engine) => engine.id)).toEqual(['godot-gal']);
     expect(listProjectEngines('gal').map((engine) => engine.id)).toEqual(['godot-gal']);
 
-    const project = await createProjectFromTemplate(target, 'gal', 'godot-gal');
+    const project = await createProjectFromTemplate(target, 'gal', 'godot-gal', undefined, { executable: '/engine/Godot' });
 
     expect(project.templateId).toBe('gal');
     expect((await readdir(join(target, 'godot'))).sort()).toEqual(['README.md', 'medot_project_data.gd']);
     await expect(readFile(join(target, 'project.godot'), 'utf8')).rejects.toThrow();
-    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-gal' } });
+    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-gal', lastRunTargetId: 'godot-gal', runtimeExecutables: { 'godot-gal': '/engine/Godot' } } });
   });
 
   it('rejects a populated target without overwriting project contents', async () => {
@@ -89,7 +89,7 @@ describe('official GAL project', () => {
     await mkdir(join(root, 'existing'));
     await registerOfficialGalPlugin();
 
-    await expect(createProjectFromTemplate(root, 'gal')).rejects.toThrow('empty target directory');
+    await expect(createProjectFromTemplate(root, 'gal')).rejects.toThrow('must be empty');
     expect(await readdir(root)).toEqual(['existing']);
   });
 
