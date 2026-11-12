@@ -12,6 +12,23 @@ for backgrounds, portraits, music, and voices. Project files explicitly store
 This package provides an authoring scaffold. It does not include a game player,
 a dialogue runtime, or a runtime serializer.
 
+## Godot engine integration
+
+The `godot-gal` engine installs a Godot 4 **data adapter**, not a game runtime.
+The callback writes `godot/medot_project_data.gd` and its README; the adapter
+loads `editor_project.json` and every `data/database/*.json` table through
+`FileAccess`, exposing `database`, `characters`, `scenes`, `dialogue`, and
+`settings`.
+
+It deliberately does **not** write `project.godot`, a main scene, or dialogue
+playback code. Integrate the generated folder into your own Godot 4 project and
+call:
+
+```gdscript
+var data = preload("res://godot/medot_project_data.gd").new()
+var err := data.load_project("res://")
+```
+
 From the editor checkout:
 
 ```bash

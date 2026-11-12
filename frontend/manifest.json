@@ -13,6 +13,15 @@
         "description": "Visual novel project with characters, scenes, and dialogue.",
         "scaffold": "scaffoldGalProject"
       }
+    ],
+    "projectEngines": [
+      {
+        "id": "godot-gal",
+        "name": "Godot",
+        "description": "Godot 4 data adapter: loads the GAL project's database JSON through FileAccess. Does not generate a game runtime, project.godot, or a main scene.",
+        "templateIds": ["gal"],
+        "scaffold": "scaffoldGalGodot"
+      }
     ]
   }
 }

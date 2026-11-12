@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pluginRegistry } from '@core/plugins/core/PluginRegistry';
-import { createProjectFromTemplate, listTemplates } from '@core/services/projectTemplate';
+import { createProjectFromTemplate, listProjectEngines, listTemplates } from '@core/services/projectTemplate';
 
 vi.mock('@tauri-apps/plugin-fs', () => ({
   exists: async (path: string) => {
@@ -24,6 +24,7 @@ vi.mock('@core/services/persistence', async () => {
 });
 
 import registerOfficialGalPlugin from './index';
+import manifest from './manifest.json';
 
 const roots: string[] = [];
 
@@ -46,7 +47,12 @@ describe('official GAL project', () => {
     const project = await createProjectFromTemplate(target, 'gal');
 
     expect(project.templateId).toBe('gal');
-    expect(project.assetConfig).toMatchObject({ dataDir: `${target}/data`, pluginsDir: `${target}/plugins`, tilesetsDir: '' });
+    const slash = (value: string): string => value.replace(/\\/g, '/');
+    expect(project.assetConfig).toMatchObject({
+      dataDir: slash(`${target}/data`),
+      pluginsDir: slash(`${target}/plugins`),
+      tilesetsDir: ''
+    });
     expect(JSON.parse(await readFile(join(target, 'editor_project.json'), 'utf8'))).toEqual(project);
     const schema = JSON.parse(await readFile(join(target, 'Config/schema/gal.schema.json'), 'utf8'));
     expect(schema.tables.map((table: { id: string }) => table.id)).toEqual(['characters', 'scenes', 'dialogue']);
@@ -58,6 +64,23 @@ describe('official GAL project', () => {
     expect(await readdir(join(target, 'audio'))).toEqual(['music', 'voices']);
     expect(listTemplates().map((template) => ({ id: template.id, name: template.name }))).toEqual([{ id: 'gal', name: 'GAL Project' }]);
     expect(pluginRegistry.getAllPlugins().map((plugin) => plugin.id)).toEqual(['official-gal']);
+  });
+
+  it('registers and installs only a Godot data adapter when godot-gal is selected', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'medot-gal-godot-'));
+    roots.push(root);
+    const target = join(root, 'novel');
+    await registerOfficialGalPlugin();
+
+    expect(manifest.contributes?.projectEngines?.map((engine) => engine.id)).toEqual(['godot-gal']);
+    expect(listProjectEngines('gal').map((engine) => engine.id)).toEqual(['godot-gal']);
+
+    const project = await createProjectFromTemplate(target, 'gal', 'godot-gal');
+
+    expect(project.templateId).toBe('gal');
+    expect((await readdir(join(target, 'godot'))).sort()).toEqual(['README.md', 'medot_project_data.gd']);
+    await expect(readFile(join(target, 'project.godot'), 'utf8')).rejects.toThrow();
+    expect(project).toMatchObject({ settings: { backendEngineId: 'godot-gal' } });
   });
 
   it('rejects a populated target without overwriting project contents', async () => {

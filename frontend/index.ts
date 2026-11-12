@@ -1,7 +1,7 @@
 import { pluginRegistry } from '@core/plugins/core/PluginRegistry';
 import type { PluginManifest } from '@core/plugins/types';
 import manifest from './manifest.json';
-import { scaffoldGalProject } from './scaffold';
+import { scaffoldGalGodot, scaffoldGalProject } from './scaffold';
 
 export function registerOfficialGalPlugin(): boolean | Promise<boolean> {
   return pluginRegistry.register(
@@ -10,8 +10,13 @@ export function registerOfficialGalPlugin(): boolean | Promise<boolean> {
     new Map(),
     '',
     new Map(),
-    new Map([['scaffoldGalProject', scaffoldGalProject]])
+    new Map([['scaffoldGalProject', scaffoldGalProject]]),
+    new Map(),
+    new Map(),
+    new Map([['scaffoldGalGodot', scaffoldGalGodot]])
   );
 }
 
+export { scaffoldGalGodot, scaffoldGalProject };
+export { GODOT_PROJECT_DATA_README, GODOT_PROJECT_DATA_SOURCE } from './godotAdapter';
 export default registerOfficialGalPlugin;
