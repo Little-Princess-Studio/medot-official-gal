@@ -1,7 +1,7 @@
 import type { SchemaDocument } from '@core/schema/types';
 
 export const galSchema: SchemaDocument = {
-  version: '1.0.0',
+  version: '1.1.0',
   tables: [
     {
       id: 'characters',
@@ -36,6 +36,18 @@ export const galSchema: SchemaDocument = {
         { name: 'speaker', label: 'Speaker', type: 'ref', ref: { table: 'characters', display: 'name' } },
         { name: 'text', label: 'Text', type: 'string', required: true },
         { name: 'voice', label: 'Voice', type: 'file' }
+      ]
+    },
+    {
+      id: 'choices',
+      displayName: 'Dialogue Choices',
+      idField: 'id',
+      fields: [
+        { name: 'id', label: 'ID', type: 'string', required: true },
+        { name: 'source', label: 'Source Dialogue', type: 'ref', required: true, ref: { table: 'dialogue', display: 'text' } },
+        { name: 'target', label: 'Target Dialogue', type: 'ref', required: true, ref: { table: 'dialogue', display: 'text' } },
+        { name: 'text', label: 'Choice Text', type: 'string', required: true },
+        { name: 'order', label: 'Order', type: 'number', required: true }
       ]
     }
   ]

@@ -47,7 +47,8 @@ export async function scaffoldGalProject(
     { path: 'Config/schema/gal.schema.json', value: galSchema },
     { path: 'data/database/characters.json', value: {} },
     { path: 'data/database/scenes.json', value: { opening: { id: 'opening', name: 'Opening Scene', background: '', music: '' } } },
-    { path: 'data/database/dialogue.json', value: {} }
+    { path: 'data/database/dialogue.json', value: {} },
+    { path: 'data/database/choices.json', value: {} }
   ];
   for (const document of documents) {
     await safeWriteFile(normalizePath(joinPaths(root, document.path)), JSON.stringify(document.value, null, 2), root);

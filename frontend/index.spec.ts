@@ -55,11 +55,12 @@ describe('official GAL project', () => {
     });
     expect(JSON.parse(await readFile(join(target, 'editor_project.json'), 'utf8'))).toEqual(project);
     const schema = JSON.parse(await readFile(join(target, 'Config/schema/gal.schema.json'), 'utf8'));
-    expect(schema.tables.map((table: { id: string }) => table.id)).toEqual(['characters', 'scenes', 'dialogue']);
+    expect(schema.tables.map((table: { id: string }) => table.id)).toEqual(['characters', 'scenes', 'dialogue', 'choices']);
     expect(schema.tables[2].fields.find((field: { name: string }) => field.name === 'scene').ref.table).toBe('scenes');
     expect(JSON.parse(await readFile(join(target, 'data/database/scenes.json'), 'utf8'))).toEqual({ opening: { id: 'opening', name: 'Opening Scene', background: '', music: '' } });
     expect(JSON.parse(await readFile(join(target, 'data/database/dialogue.json'), 'utf8'))).toEqual({});
     expect(JSON.parse(await readFile(join(target, 'data/database/characters.json'), 'utf8'))).toEqual({});
+    expect(JSON.parse(await readFile(join(target, 'data/database/choices.json'), 'utf8'))).toEqual({});
     expect(await readdir(join(target, 'images'))).toEqual(['backgrounds', 'portraits']);
     expect(await readdir(join(target, 'audio'))).toEqual(['music', 'voices']);
     expect(listTemplates().map((template) => ({ id: template.id, name: template.name }))).toEqual([{ id: 'gal', name: 'GAL Project' }]);
