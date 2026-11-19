@@ -5,8 +5,13 @@
   "author": "Medot Team",
   "description": "Visual novel project with characters, scenes, and dialogue.",
   "category": "built-in",
-  "runtimeSetup": "registerGalRunProvider",
+  "runtimeSetup": "registerGalRuntime",
   "contributes": {
+    "agentRoles": [
+      { "id": "official-gal.narrative", "title": "Narrative designer", "description": "Edit dialogue, scene, character and branching choice data.", "instructions": "Read current rows and use revision checked edits. Choices override sequential dialogue order within each scene. Validate graph reachability from the intended entry, scene and speaker references, and asset existence. Changes remain in memory until normal save. Runtime is not supplied or verified.", "executionClass": "content", "toolIds": ["official-gal.narrative.read", "official-gal.narrative.edit", "official-gal.narrative.validate", "official-gal.story.read", "official-gal.story.branch", "official-gal.story.validate"] },
+      { "id": "official-gal.qa", "title": "Narrative data QA", "description": "Validate dialogue, choices, reachability and asset references.", "instructions": "Use story.validate with the intended entry dialogue and report exact evidence. Asset existence does not prove rendering, and engine execution requires separate verification.", "executionClass": "verification", "toolIds": ["official-gal.narrative.read", "official-gal.narrative.validate", "official-gal.story.read", "official-gal.story.validate"] }
+    ],
+    "agentWorkflows": [{ "id": "official-gal.dialogue-change", "title": "Dialogue change", "description": "Edit narrative data and validate references.", "roleIds": ["official-gal.narrative", "official-gal.qa"] }],
     "projectTemplates": [
       {
         "id": "gal",

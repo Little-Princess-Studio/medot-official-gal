@@ -4,13 +4,19 @@ import manifest from './manifest.json';
 import { scaffoldGalGodot, scaffoldGalProject } from './scaffold';
 import GodotCreationOptions from './GodotCreationOptions.vue';
 import { registerGalRunProvider } from './projectRun';
+import { registerGalAgentTools } from './agentTools';
+
+export function registerGalRuntime(): void {
+  registerGalRunProvider();
+  registerGalAgentTools();
+}
 export { GodotCreationOptions };
 export { registerGalRunProvider };
 
 export function registerOfficialGalPlugin(): boolean | Promise<boolean> {
-  registerGalRunProvider();
+  registerGalRuntime();
   return pluginRegistry.register(
-    { ...manifest, category: 'built-in' } satisfies PluginManifest,
+    { ...manifest, category: 'built-in' } as PluginManifest,
     new Map([['GodotCreationOptions', GodotCreationOptions]]),
     new Map(),
     '',

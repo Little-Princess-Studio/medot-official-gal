@@ -2,5 +2,13 @@
   "version": 1,
   "pluginId": "official-gal",
   "templateIds": ["gal"],
-  "frontend": "frontend/index.ts"
+  "frontend": "frontend/index.ts",
+  "composition": {
+    "kind": "template",
+    "forTemplates": ["gal"],
+    "forTargets": ["godot-gal"],
+    "requires": [],
+    "provides": [],
+    "defaults": []
+  }
 }
