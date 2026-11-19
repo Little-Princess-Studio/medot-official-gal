@@ -1,7 +1,7 @@
 {
   "id": "official-gal",
   "name": "Medot Official GAL",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Medot Team",
   "description": "Visual novel project with characters, scenes, and dialogue.",
   "category": "built-in",

@@ -12,6 +12,10 @@ for backgrounds, portraits, music, and voices. Project files explicitly store
 This package provides an authoring scaffold. It does not include a game player,
 a dialogue runtime, or a runtime serializer.
 
+Package `0.1.1` gives the updated GAL template its own installable version.
+Install it alongside `0.1.0`, then explicitly select it in the composition of
+any existing project you want to upgrade.
+
 ## Godot engine integration
 
 The `godot-gal` engine installs a Godot 4 **data adapter**, not a game runtime.
