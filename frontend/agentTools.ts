@@ -1,4 +1,6 @@
+import { registerTemplateSkills } from '@core/agent/templateSkills';
 import { createDatabaseDomainTools, registerTemplateToolProvider } from '@core/agent/templateTools';
+import { version } from '../package.json';
 import { createGalStoryTools } from './agentStory';
 
 export function registerGalAgentTools(): void {
@@ -12,4 +14,13 @@ export function registerGalAgentTools(): void {
       text: { type: 'string', required: true }, voice: { type: 'string' }
     }
   }), ...createGalStoryTools(projectPath)]);
+  registerTemplateSkills('official-gal', version, [{
+    id: 'story-branches',
+    name: 'GAL dialogue and story branches',
+    description: 'Inspect GAL dialogue, patch existing narrative rows, add an initial choice set, and validate story reachability and assets.',
+    instructions: () => import('./skills/story-branches/SKILL.md?raw').then(module => module.default),
+    references: {
+      'references/story-validation.md': () => import('./skills/story-branches/references/story-validation.md?raw').then(module => module.default)
+    }
+  }]);
 }
