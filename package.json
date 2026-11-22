@@ -1,6 +1,6 @@
 {
   "name": "@medot/official-gal",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official GAL project template package for Medot Editor.",
   "type": "module",
   "exports": {
