@@ -2,8 +2,10 @@ import { registerTemplateSkills } from '@core/agent/templateSkills';
 import { createDatabaseDomainTools, registerTemplateToolProvider } from '@core/agent/templateTools';
 import { version } from '../package.json';
 import { createGalStoryTools } from './agentStory';
+import { registerGalVerificationRunners } from './verificationRunners';
 
 export function registerGalAgentTools(): void {
+  registerGalVerificationRunners();
   registerTemplateToolProvider('official-gal', (projectPath) => [...createDatabaseDomainTools('official-gal.narrative', projectPath, {
     characters: { name: { type: 'string', required: true }, portrait: { type: 'string' }, color: { type: 'string' } },
     scenes: { name: { type: 'string', required: true }, background: { type: 'string' }, music: { type: 'string' } },
