@@ -14,8 +14,50 @@ export interface DialogueChoice {
 
 type Rows = Record<string, Record<string, unknown>>;
 interface StoryData { characters: Rows; scenes: Rows; dialogue: Rows; choices: Rows }
+const hasRow = (rows: Rows, id: string): boolean => Object.prototype.hasOwnProperty.call(rows, id);
 
 /** Choices override the ordered next line; lines without choices continue within their scene. */
+export function inspectGalStory(data: StoryData, entryId: unknown) {
+  const violations: string[] = [];
+  if (typeof entryId !== 'string' || !hasRow(data.dialogue, entryId)) violations.push('Entry dialogue does not exist');
+  for (const [id, row] of Object.entries(data.dialogue)) {
+    if (typeof row.scene !== 'string' || !hasRow(data.scenes, row.scene)) violations.push(`dialogue.${id}.scene references missing scene`);
+    if (row.speaker !== undefined && row.speaker !== '' && (typeof row.speaker !== 'string' || !hasRow(data.characters, row.speaker))) violations.push(`dialogue.${id}.speaker references missing character`);
+    if (typeof row.text !== 'string' || !row.text.trim() || typeof row.order !== 'number' || !Number.isFinite(row.order)) violations.push(`dialogue.${id} has invalid text/order`);
+  }
+  const outgoing = new Map<string, string[]>();
+  const orders = new Set<string>();
+  for (const [id, choice] of Object.entries(data.choices)) {
+    if (typeof choice.source !== 'string' || !hasRow(data.dialogue, choice.source)
+      || typeof choice.target !== 'string' || !hasRow(data.dialogue, choice.target)) { violations.push(`choices.${id} references missing dialogue`); continue; }
+    if (choice.id !== id || typeof choice.text !== 'string' || !choice.text.trim() || typeof choice.order !== 'number' || !Number.isInteger(choice.order) || choice.order < 0) violations.push(`choices.${id} has invalid id/text/order`);
+    const orderKey = JSON.stringify([choice.source, choice.order]);
+    if (orders.has(orderKey)) violations.push(`choices.${id} duplicates source order`);
+    orders.add(orderKey);
+    const targets = outgoing.get(choice.source) ?? [];
+    targets.push(choice.target);
+    outgoing.set(choice.source, targets);
+  }
+  for (const scene of Object.keys(data.scenes)) {
+    const lines = Object.entries(data.dialogue).filter(([, row]) => row.scene === scene).sort((a, b) => Number(a[1].order) - Number(b[1].order) || a[0].localeCompare(b[0]));
+    for (let index = 0; index + 1 < lines.length; index++) {
+      const source = lines[index]?.[0]; const target = lines[index + 1]?.[0];
+      if (source && target && !outgoing.has(source)) outgoing.set(source, [target]);
+    }
+  }
+  const reachable = new Set<string>();
+  const pending = typeof entryId === 'string' ? [entryId] : [];
+  while (pending.length) {
+    const id = pending.pop();
+    if (!id || reachable.has(id) || !hasRow(data.dialogue, id)) continue;
+    reachable.add(id);
+    for (const target of outgoing.get(id) ?? []) pending.push(target);
+  }
+  const unreachable = Object.keys(data.dialogue).filter((id) => !reachable.has(id));
+  violations.push(...unreachable.map((id) => `Unreachable dialogue: ${id}`));
+  return { violations, reachable: [...reachable], unreachable };
+}
+
 export function createGalStoryTools(projectPath: string): ToolDefinition[] {
   const store = useProjectStore();
   const database = useDatabaseStore();
@@ -37,40 +79,7 @@ export function createGalStoryTools(projectPath: string): ToolDefinition[] {
     return token;
   };
   const validate = async (data: StoryData, entryId: unknown) => {
-    const violations: string[] = [];
-    if (typeof entryId !== 'string' || !data.dialogue[entryId]) violations.push('Entry dialogue does not exist');
-    for (const [id, row] of Object.entries(data.dialogue)) {
-      if (typeof row.scene !== 'string' || !data.scenes[row.scene]) violations.push(`dialogue.${id}.scene references missing scene`);
-      if (row.speaker && (typeof row.speaker !== 'string' || !data.characters[row.speaker])) violations.push(`dialogue.${id}.speaker references missing character`);
-      if (typeof row.text !== 'string' || !row.text.trim() || typeof row.order !== 'number' || !Number.isFinite(row.order)) violations.push(`dialogue.${id} has invalid text/order`);
-    }
-    const outgoing = new Map<string, string[]>();
-    const orders = new Set<string>();
-    for (const [id, choice] of Object.entries(data.choices)) {
-      if (typeof choice.source !== 'string' || !data.dialogue[choice.source]
-        || typeof choice.target !== 'string' || !data.dialogue[choice.target]) { violations.push(`choices.${id} references missing dialogue`); continue; }
-      if (choice.id !== id || typeof choice.text !== 'string' || !choice.text.trim() || typeof choice.order !== 'number' || !Number.isInteger(choice.order) || choice.order < 0) violations.push(`choices.${id} has invalid id/text/order`);
-      const orderKey = `${choice.source}:${String(choice.order)}`;
-      if (orders.has(orderKey)) violations.push(`choices.${id} duplicates source order`);
-      orders.add(orderKey);
-      outgoing.set(choice.source, [...(outgoing.get(choice.source) ?? []), choice.target]);
-    }
-    for (const scene of Object.keys(data.scenes)) {
-      const lines = Object.entries(data.dialogue).filter(([, row]) => row.scene === scene).sort((a, b) => Number(a[1].order) - Number(b[1].order) || a[0].localeCompare(b[0]));
-      for (let index = 0; index + 1 < lines.length; index++) {
-        const source = lines[index]?.[0]; const target = lines[index + 1]?.[0];
-        if (source && target && !outgoing.has(source)) outgoing.set(source, [target]);
-      }
-    }
-    const reachable = new Set<string>();
-    const pending = typeof entryId === 'string' ? [entryId] : [];
-    while (pending.length) {
-      const id = pending.pop();
-      if (!id || reachable.has(id) || !data.dialogue[id]) continue;
-      reachable.add(id); pending.push(...(outgoing.get(id) ?? []));
-    }
-    const unreachable = Object.keys(data.dialogue).filter((id) => !reachable.has(id));
-    violations.push(...unreachable.map((id) => `Unreachable dialogue: ${id}`));
+    const { violations, reachable, unreachable } = inspectGalStory(data, entryId);
     let assetsChecked = 0;
     for (const [table, fields] of [['characters', ['portrait']], ['scenes', ['background', 'music']], ['dialogue', ['voice']]] as const) {
       for (const [id, row] of Object.entries(data[table])) for (const field of fields) {
@@ -83,7 +92,7 @@ export function createGalStoryTools(projectPath: string): ToolDefinition[] {
         if (!await exists(normalizePath(joinPaths(projectPath, path)))) violations.push(`${table}.${id}.${field} asset is missing: ${path}`);
       }
     }
-    return { ok: violations.length === 0, violations, reachable: [...reachable], unreachable, assetsChecked, runtimeVerified: false };
+    return { ok: violations.length === 0, violations, reachable, unreachable, assetsChecked, runtimeVerified: false };
   };
   return [
     { name: 'official-gal.story.read', effect: 'read', description: 'Read GAL story rows and a revision. Choice edges override sequential dialogue order within a scene; no runtime is supplied.',
