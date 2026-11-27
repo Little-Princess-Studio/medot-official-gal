@@ -5,10 +5,12 @@ import { scaffoldGalGodot, scaffoldGalProject } from './scaffold';
 import GodotCreationOptions from './GodotCreationOptions.vue';
 import { registerGalRunProvider } from './projectRun';
 import { registerGalAgentTools } from './agentTools';
+import { registerGalVerificationRunners } from './verificationRunner';
 
 export function registerGalRuntime(): void {
   registerGalRunProvider();
   registerGalAgentTools();
+  registerGalVerificationRunners();
 }
 export { GodotCreationOptions };
 export { registerGalRunProvider };
