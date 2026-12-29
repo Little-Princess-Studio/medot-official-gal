@@ -1,0 +1,16 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    uses: Little-Princess-Studio/medot-official-plugin-registry/.github/workflows/publish-plugin.yml@main
+    with:
+      plugin_name: 'GAL Project'
+      plugin_description: 'Visual novel authoring template with character, scene and dialogue databases.'
+      target: 'any'
+    secrets: inherit
